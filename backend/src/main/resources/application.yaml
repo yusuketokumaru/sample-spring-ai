@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: demo
+
+
+
+  # ----------------------------------------------------
+  # 1. Google GenAI (Chat & Embedding) - 認証と地域設定
+  # ----------------------------------------------------
+  ai:
+    google:
+
+      genai:
+        api-key:
+        embedding:
+          # ⭐ 埋め込みとチャットの両方で使用されるプロジェクトID
+          project-id: 
+          # ⭐ APIキーはトップレベルで設定され、両方に適用
+          api-key:
+          # location: us-central1 # 必要に応じて設定
+          options:
+            # 埋め込みモデルを指定
+            model: text-embedding-004
+            # RAGのドキュメント作成に適したタスクタイプ
+            task-type: RETRIEVAL_DOCUMENT
+            auto-truncate: true
+
+    # ----------------------------------------------------
+    # 4. PGVector ベクターストア設定
+    # ----------------------------------------------------
+    vector-store:
+      pgvector:
+        enabled: true
+        table-name: knowledge_base
+        # スキーマを自動で作成しない場合は false
+        initialize-schema: true
+        # text-embedding-004 の次元数に合わせる
+        dimensions: 768
+
+    # ----------------------------------------------------
+    # 2. Chat Model (LLM) のオプション設定
+    # ----------------------------------------------------
+    gemini:
+      chat:
+        options:
+          # 使用するLLMモデルを指定
+          model: gemini-2.5-flash
+
+    # ----------------------------------------------------
+    # 3. Embedding Model のオプション設定
+    # ----------------------------------------------------
+    model:
+      embedding:
+        # 埋め込みプロバイダーとして Google GenAI を指定
+        text: google-genai
+
+
+
+  # ----------------------------------------------------
+  # 5. PostgreSQL データベース接続設定
+  # ----------------------------------------------------
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/demo-ai
+    username: admin
+    password: password123
+
+logging:
+  level:
+    org.springframework.jdbc.core.JdbcTemplate: DEBUG
+    org.springframework.jdbc.core.StatementCreatorUtils: TRACE
+    org.postgresql: DEBUG
+    root: INFO
